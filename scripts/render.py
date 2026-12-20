@@ -40,7 +40,8 @@ class Fonts:
         if key in self.cache:
             return self.cache[key]
         names = {'sans': ['SFNS.ttf', 'HelveticaNeue.ttc', 'Helvetica.ttc', 'DejaVuSans.ttf'],
-                 'mono': ['SFNSMono.ttf', 'Menlo.ttc', 'DejaVuSansMono.ttf']}[kind]
+                 'mono': ['SFNSMono.ttf', 'Menlo.ttc', 'DejaVuSansMono.ttf'],
+                 'italic': ['SFNSItalic.ttf', 'DejaVuSans-Oblique.ttf', 'SFNS.ttf', 'DejaVuSans.ttf']}[kind]
         font = None
         for n in names:
             for d in FONT_DIRS:
@@ -196,7 +197,7 @@ class Film:
             imgs = sc.get('images') or ([{'src': sc['image']}] if sc.get('image') and typ in ('prompt', 'images') else [])
             it = {'i': i, 'sc': sc, 'type': typ, 'imgs': imgs, 'vo': vo}
             if typ == 'prompt':
-                msgs = sc['prompt'] if isinstance(sc['prompt'], list) else [{'n': sc.get('n'), 'when': sc.get('when'), 'text': sc.get('display') or sc['prompt'], 'midTurn': sc.get('midTurn'), 'agent': sc.get('agent')}]
+                msgs = sc['prompt'] if isinstance(sc['prompt'], list) else [{'n': sc.get('n'), 'when': sc.get('when'), 'text': sc.get('display') or sc['prompt'], 'midTurn': sc.get('midTurn'), 'agent': sc.get('agent'), 'translation': sc.get('translation')}]
                 it['msgs'] = msgs
                 chars = sum(len(m['text']) for m in msgs)
                 typing = min(4.5 if len(msgs) > 1 else 3.2, max(0.7, chars / self.cps))
@@ -238,6 +239,13 @@ class Film:
         it['lines'], it['chars'] = lines, off
         lh = int(self.px(size) * 1.32)
         extra = (len(it['msgs']) - 1) * self.px(46) if len(it['msgs']) > 1 else 0
+        # Optional translation under each message, for viewers who don't read the prompt's language.
+        tsize = max(24, int(size * 0.62))
+        it['tr_font'] = self.f.get('italic', self.px(tsize), 'Regular')
+        it['tr_lh'] = int(self.px(tsize) * 1.3)
+        it['tr'] = {k: wrap(m['translation'], it['tr_font'], inner) for k, m in enumerate(it['msgs']) if m.get('translation')}
+        it['msg_end'] = {k: max(o + len(ln) for kk, ln, o in lines if kk == k) for k in range(len(it['msgs']))}
+        extra += sum(self.px(12) + it['tr_lh'] * len(v) for v in it['tr'].values())
         it['lh'] = lh
         it['card_size'] = (cw, self.px(64 + 56) + lh * len(lines) + extra + self.px(48))
 
@@ -288,6 +296,12 @@ class Film:
             if 0 <= shown - off <= len(ln):
                 cur_xy = (x0 + self.px(50) + font.getlength(ln[:vis]), y)
             y += lh
+            if off + len(ln) == it['msg_end'][k] and k in it['tr']:  # last line of the message
+                y += self.px(12)
+                for tl in it['tr'][k]:
+                    if shown >= it['msg_end'][k]:
+                        d.text((x0 + self.px(50), y), tl, font=it['tr_font'], fill=(150, 146, 162))
+                    y += it['tr_lh']
         if cursor and cur_xy:
             cx, cy = cur_xy
             d.rectangle((cx + self.px(4), cy + self.px(4), cx + self.px(4) + int(lh * 0.42), cy + int(lh * 0.86)), fill=self.accent)
