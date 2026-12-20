@@ -35,6 +35,8 @@ Every scene can have `say` (narration), `sayAt` (seconds after the scene starts;
 ```
 `translation` (on the scene, or on each message below) shows a translation in small italics under the verbatim prompt once it has been typed; use it when the film's audience doesn't read the prompts' language.
 
+`label` on a prompt scene replaces the card's "PROMPT n AV N" heading, e.g. `"label": "MEDDELANDE {n} AV {total} · FRÅN KOORDINATORN"` for a message another agent session sent.
+
 Several messages on one card: `"prompt": [{"n": 5, "when": "15:28", "text": "...", "midTurn": false}, {...}]`.
 The card types over a blurred glimpse of the scene's first image (or the last one shown). Then it shrinks to a chip in the top-left corner while the images play, each for an equal share of the remaining time.
 

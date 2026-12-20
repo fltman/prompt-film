@@ -240,8 +240,8 @@ class Film:
         lh = int(self.px(size) * 1.32)
         extra = (len(it['msgs']) - 1) * self.px(46) if len(it['msgs']) > 1 else 0
         # Optional translation under each message, for viewers who don't read the prompt's language.
-        tsize = max(24, int(size * 0.62))
-        it['tr_font'] = self.f.get('italic', self.px(tsize), 'Regular')
+        tsize = max(30, int(size * 0.8))
+        it['tr_font'] = self.f.get('italic', self.px(tsize), 'Medium')
         it['tr_lh'] = int(self.px(tsize) * 1.3)
         it['tr'] = {k: wrap(m['translation'], it['tr_font'], inner) for k, m in enumerate(it['msgs']) if m.get('translation')}
         it['msg_end'] = {k: max(o + len(ln) for kk, ln, o in lines if kk == k) for k in range(len(it['msgs']))}
@@ -266,6 +266,8 @@ class Film:
         total = self.total_prompts
         label = (self.labels['prompts'].format(a=ns[0], b=ns[-1], total=total) if len(ns) > 1 and ns[0] != ns[-1]
                  else self.labels['prompt'].format(n=ns[0], total=total) if ns else '')
+        if it['sc'].get('label'):  # a scene's own label, e.g. a message from another session
+            label = it['sc']['label'].format(n=ns[0] if ns else '', total=total)
         x0, y0 = pad + self.px(64), pad + self.px(44)
         d.ellipse((x0, y0 + self.px(6), x0 + self.px(18), y0 + self.px(24)), fill=self.accent)
         d.text((x0 + self.px(32), y0), label, font=small, fill=(186, 182, 196))
@@ -300,7 +302,7 @@ class Film:
                 y += self.px(12)
                 for tl in it['tr'][k]:
                     if shown >= it['msg_end'][k]:
-                        d.text((x0 + self.px(50), y), tl, font=it['tr_font'], fill=(150, 146, 162))
+                        d.text((x0 + self.px(50), y), tl, font=it['tr_font'], fill=(206, 202, 216))
                     y += it['tr_lh']
         if cursor and cur_xy:
             cx, cy = cur_xy
