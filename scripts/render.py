@@ -16,8 +16,8 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 FONT_DIRS = ['/System/Library/Fonts', '/Library/Fonts', '/usr/share/fonts/truetype/dejavu']
 LABELS = {
-    'sv': {'prompt': 'PROMPT {n} AV {total}', 'prompts': 'PROMPT {a}–{b} AV {total}', 'mid': 'SKICKAD MEDAN CLAUDE ARBETADE'},
-    'en': {'prompt': 'PROMPT {n} OF {total}', 'prompts': 'PROMPTS {a}–{b} OF {total}', 'mid': 'SENT WHILE CLAUDE WAS WORKING'},
+    'sv': {'prompt': 'PROMPT {n} AV {total}', 'prompts': 'PROMPT {a}–{b} AV {total}', 'mid': 'SKICKAD MEDAN {agent} ARBETADE'},
+    'en': {'prompt': 'PROMPT {n} OF {total}', 'prompts': 'PROMPTS {a}–{b} OF {total}', 'mid': 'SENT WHILE {agent} WAS WORKING'},
 }
 
 
@@ -91,6 +91,7 @@ class Film:
         self.pixel = bool(sb.get('pixelArt', False))
         self.lang = sb.get('lang', 'sv')
         self.labels = {**LABELS.get(self.lang, LABELS['en']), **sb.get('labels', {})}
+        self.agent = str(sb.get('agent', 'Claude'))  # who was working; a scene or message can say otherwise
         self.f = Fonts()
         self.img_cache, self.layer_cache = {}, {}
         man = root / 'vo' / 'manifest.json'
@@ -195,7 +196,7 @@ class Film:
             imgs = sc.get('images') or ([{'src': sc['image']}] if sc.get('image') and typ in ('prompt', 'images') else [])
             it = {'i': i, 'sc': sc, 'type': typ, 'imgs': imgs, 'vo': vo}
             if typ == 'prompt':
-                msgs = sc['prompt'] if isinstance(sc['prompt'], list) else [{'n': sc.get('n'), 'when': sc.get('when'), 'text': sc.get('display') or sc['prompt'], 'midTurn': sc.get('midTurn')}]
+                msgs = sc['prompt'] if isinstance(sc['prompt'], list) else [{'n': sc.get('n'), 'when': sc.get('when'), 'text': sc.get('display') or sc['prompt'], 'midTurn': sc.get('midTurn'), 'agent': sc.get('agent')}]
                 it['msgs'] = msgs
                 chars = sum(len(m['text']) for m in msgs)
                 typing = min(4.5 if len(msgs) > 1 else 3.2, max(0.7, chars / self.cps))
@@ -262,7 +263,8 @@ class Film:
         d.text((x0 + self.px(32), y0), label, font=small, fill=(186, 182, 196))
         right = msgs[0].get('when') or ''
         if any(m.get('midTurn') for m in msgs) and len(msgs) == 1:
-            right = (right + '  ·  ' if right else '') + self.labels['mid']
+            mid = self.labels['mid'].replace('{agent}', str(msgs[0].get('agent') or self.agent).upper())
+            right = (right + '  ·  ' if right else '') + mid
         if right:
             d.text((pad + cw - self.px(64) - small.getlength(right), y0), right, font=small, fill=(140, 136, 150))
         y = y0 + self.px(76)

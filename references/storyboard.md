@@ -10,10 +10,11 @@
 | `voice` | optional `{"id": "...", "model": "eleven_v4", "settings": {...}}`; defaults to the voice saved with `voice.py --set-voice`, on Eleven v4 |
 | `music` | `{"file": "music.mp3", "volume": 0.3}`, looped or trimmed to the film, faded and ducked under the voice |
 | `accent` | hex colour for the prompt marker, cursor, chips and progress dots; pick one from the project |
+| `agent` | the agent's name on mid-turn cards, `Claude` (default) or `Codex`; use `summary.agent` from prompts.json. A prompt scene or a single message can set its own `agent` when the project used both |
 | `pixelArt` | `true`: upscale images with nearest-neighbour (crisp pixels) |
 | `totalPrompts` | the "of N" on the cards; use `summary.prompts` from prompts.json |
 | `typingSpeed` | characters per second, default 30 (long prompts are capped at about 3 s of typing) |
-| `labels` | override card texts: `prompt` ("PROMPT {n} AV {total}"), `prompts` ("PROMPT {a}–{b} AV {total}"), `mid` |
+| `labels` | override card texts: `prompt` ("PROMPT {n} AV {total}"), `prompts` ("PROMPT {a}–{b} AV {total}"), `mid` ("SKICKAD MEDAN {agent} ARBETADE") |
 | `clickVolume` | key-click level, default 1.0; 0 turns the clicks off |
 | `output` | file name of the film, default `film.mp4` |
 
